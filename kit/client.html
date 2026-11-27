@@ -76,7 +76,7 @@ select{padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inh
 .bubble ul{margin:6px 0;padding-left:20px}.bubble li{margin:4px 0}
 .bubble code{font-family:JetBrains Mono;background:var(--blue-050);color:var(--blue);padding:1px 5px;border-radius:4px;font-size:12.5px}.msg.user .bubble code{background:rgba(255,255,255,.2);color:#eaf1ff}
 .safety{display:flex;gap:9px;background:var(--amber-bg);border:1px solid #EFD49A;color:#8A5B00;padding:10px 12px;border-radius:10px;margin:9px 0}
-.fig{margin:12px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.fig img{display:block;width:100%;background:#0e1729}.fig .cap{padding:8px 12px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
+.fig{margin:12px 0;border:1px solid #c9cfd6;border-radius:10px;overflow:hidden;background:#fbfbf8;box-shadow:0 2px 8px -4px rgba(30,48,70,.2)}.fig .shell{padding:22px 14px 10px;background:#f1f3f6;position:relative}.fig .shell::before{content:"FROM THE MANUAL";position:absolute;top:8px;left:12px;font-family:'Arial Narrow',Arial,sans-serif;font-size:9px;letter-spacing:1.5px;color:#8a929b}.fig img{display:block;width:100%;max-width:640px;margin:0 auto;background:#fff;border:1px solid #d7dbe0;box-shadow:0 2px 10px -4px rgba(0,0,0,.2)}.fig .cap{padding:9px 14px;font-size:12.5px;color:#3a4653;border-top:1.5px solid #273039;background:#f4f2ec;font-family:'Arial Narrow',Arial,sans-serif;display:flex;justify-content:space-between;gap:10px}.fig .cap b{color:#15232e}
 .dim{color:var(--muted)}
 .composer{position:sticky;bottom:0;padding:14px 22px 16px;background:linear-gradient(0deg,var(--bg2) 60%,rgba(244,249,255,.3));border-top:1px solid var(--line-soft)}
 .inputrow{display:flex;gap:8px;align-items:center}
@@ -107,6 +107,42 @@ button.send{padding:0 18px;height:44px;border:0;border-radius:12px;background:va
 .uploadbtns{display:flex;gap:8px;margin-top:18px}.uploadbtns .btn{flex:1;text-align:center;margin:0}
 .umsg{font-size:12.5px;margin-top:10px;min-height:16px}
 @media (max-width:560px){.topbar{padding:11px 15px;gap:9px}.brandtxt span{display:none}.stage{padding:22px 15px}.composer{padding:12px 15px 14px}}
+
+/* ---- repository ---- */
+.repo-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.machtabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}
+.machtab{padding:9px 16px;border:1px solid var(--line);background:var(--card);border-radius:11px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--muted);box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:8px}
+.machtab:hover{border-color:var(--blue);color:var(--blue)}
+.machtab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.machtab .mono{font-family:JetBrains Mono;font-size:10px;opacity:.8}
+.catsec{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.cathead{display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer;user-select:none}
+.cathead:hover{background:var(--card2)}
+.cathead .cic{width:38px;height:38px;border-radius:10px;background:var(--emerald-bg);color:var(--emerald);display:grid;place-items:center;flex:none}
+.cathead .cic svg{width:20px;height:20px}
+.cathead h3{font-family:Space Grotesk;font-size:16px;margin:0;flex:1}
+.cathead .count{font-family:JetBrains Mono;font-size:11px;color:var(--faint);background:#eef3f9;padding:3px 9px;border-radius:20px}
+.cathead .chev{color:var(--faint);transition:transform .2s}.cathead .chev svg{width:18px;height:18px}
+.catsec.open .chev{transform:rotate(180deg)}
+.catbody{display:none;border-top:1px solid var(--line-soft)}
+.catsec.open .catbody{display:block}
+.frow{display:flex;align-items:center;gap:13px;padding:12px 18px;border-bottom:1px solid var(--line-soft);transition:.12s}
+.frow:last-child{border-bottom:0}.frow:hover{background:var(--card2)}
+.frow .fic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}
+.frow .fic svg{width:18px;height:18px}
+.fic.pdf{background:#fdeaea;color:#d1403b}.fic.excel{background:#e3f6ec;color:#128a4e}.fic.word{background:#e5effb;color:#2563EB}
+.fic.image{background:#f0ecfb;color:#7C3AED}.fic.cad{background:#fff0d9;color:#C9820A}.fic.archive{background:#eef1f5;color:#64748b}.fic.file{background:#eef1f5;color:#64748b}.fic.text{background:#eef1f5;color:#64748b}
+.frow .fmeta{flex:1;min-width:0}
+.frow .fname{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow .fsub{font-family:JetBrains Mono;font-size:10.5px;color:var(--faint);margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+.frow .fbtns{display:flex;gap:7px;flex:none}
+.fbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;font-size:12.5px;font-weight:600;text-decoration:none}
+.fbtn:hover{border-color:var(--blue);color:var(--blue)}
+.fbtn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.fbtn.primary:hover{filter:brightness(1.06);color:#fff}
+.fbtn svg{width:14px;height:14px}
+.repo-empty{text-align:center;color:var(--muted);padding:40px 20px;background:var(--card);border:1px dashed var(--line);border-radius:14px}
+.repo-upload{margin-left:auto}
+@media (max-width:560px){.frow .fbtn span{display:none}.frow .fbtn{padding:9px}}
 </style></head><body>
 
 <div class="overlay" id="overlay">
@@ -137,6 +173,7 @@ button.send{padding:0 18px;height:44px;border:0;border-radius:12px;background:va
     <section class="view hidden" id="view-machines"></section>
     <section class="view hidden" id="view-loading"></section>
     <section class="view hidden" id="view-chat"><div id="chat-hero"></div><div class="thread" id="thread"></div></section>
+    <section class="view hidden" id="view-repo"></section>
   </main>
   <footer class="composer hidden" id="composer">
     <div class="inputrow">
@@ -166,6 +203,21 @@ button.send{padding:0 18px;height:44px;border:0;border-radius:12px;background:va
     <div class="umsg" id="upMsg"></div>
   </form>
 </div>
+<div class="overlay hidden" id="ruModal">
+  <form class="uploadbox" id="ruForm">
+    <h2>Upload a document</h2>
+    <p>Add a file (PDF, drawing, spreadsheet…) to the repository under a category.</p>
+    <label>Category</label>
+    <select id="ruCat" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-bottom:10px"></select>
+    <label>File</label>
+    <input id="ruFile" type="file" required>
+    <div class="uploadbtns">
+      <button type="button" class="btn ghost" id="ruCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="ruSubmit">Upload</button>
+    </div>
+    <div class="umsg" id="ruMsg"></div>
+  </form>
+</div>
 <script>
 const el=id=>document.getElementById(id);
 const IC={
@@ -178,12 +230,18 @@ const IC={
  box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.2 8L12 13l8.8-5M12 13v8"/>',
  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',back:'<path d="M15 18l-6-6 6-6"/>',
  layers:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/>',
- mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/>'};
+ mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/>',
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',
+ download:'<path d="M12 3v12M7 11l5 5 5-5M5 21h14"/>',
+ openext:'<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+ chevron:'<path d="M6 9l6 6 6-6"/>'};
 const svgIcon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC[k]+'</svg>';
 el('logo').innerHTML=svgIcon('layers'); el('loginlogo').innerHTML=svgIcon('layers'); el('send') && (el('send').textContent='Ask');
 
 const CATEGORIES=[
- {id:'machine',icon:'gear',tint:'t-blue',title:'Machines',desc:'Operation, controls, changeover & troubleshooting, machine by machine.',action:'machines'},
+ {id:'machine',icon:'gear',tint:'t-blue',title:'Machines (Ask the chatbot)',desc:'Operation, controls, changeover & troubleshooting, machine by machine.',action:'machines'},
+ {id:'repo',icon:'folder',tint:'t-emerald',title:'Document Repository',desc:'All manuals, electrical drawings, spare-part lists & certificates — the real files, by category.',action:'repo'},
  {id:'safety',icon:'shield',tint:'t-emerald',title:'Safety',desc:'LOTO, guarding, emergency stops & safe-work procedures.',action:'loading'},
  {id:'production',icon:'chart',tint:'t-violet',title:'Production',desc:'Speeds, outputs, formats & line performance.',action:'loading'},
  {id:'digital',icon:'cpu',tint:'t-cyan',title:'Digital Interventions',desc:'HMI screens, PLC, recipes & remote adjustments.',action:'loading'},
@@ -201,10 +259,10 @@ const lang=el('lang'); const T=()=>STR[lang.value]||STR.English;
 const QSETS={
  posimat:{topics:[{label:"Operation",code:"§2",q:"How does the MASTER-15 unscramble bottles?"},{label:"Controls & HMI",code:"§3",q:"Explain the control panel: buttons, selectors and pilot lights."},{label:"Pneumatics",code:"§4",q:"How is the pneumatic blowing system set up and adjusted?"},{label:"Changeover",code:"§6",q:"What are the steps to do a format changeover?"},{label:"Maintenance",code:"§7",q:"What is the routine maintenance and lubrication schedule?"},{label:"Safety",code:"§8",q:"What is the LOTO procedure and main safety rules?"},{label:"Giramat",code:"§2.4",q:"What is the Giramat bottle orientor?"},{label:"Troubleshooting",code:"§9",q:"The unscrambler isn't positioning bottles correctly. What should I check?"}],
    starters:["How do I start the machine in automatic mode?","Bottles are coming out backwards or broken — what's wrong?","What does the ALARMS screen show and how do I reset an alarm?","How often should I change the motor oil?","How do I change the funnels and selecting pieces for a new format?","What safety steps must I take before opening the doors for maintenance?"]},
- mengibar:{topics:[{label:"Operation",code:"FILL",q:"How does the Mengibar filling & capping machine work?"},{label:"Filler Turret",code:"TURRET",q:"Explain the upper filler turret and how filling works."},{label:"Capper",code:"CAP",q:"How does the capper apply and torque the caps?"},{label:"Rejection",code:"REJECT",q:"What conditions does the Universal Rejection System reject bottles for?"},{label:"CIP / Cleaning",code:"CIP",q:"How do I run the CIP cleaning procedure?"},{label:"Maintenance",code:"MAINT",q:"How do I replace the filling head gasket and O-ring?"},{label:"Safety",code:"SAFE",q:"What safety steps apply to the pressurized tank?"},{label:"Troubleshooting",code:"FIX",q:"Bottles are being over/under filled — what should I check?"}],
-   starters:["How does the Mengibar filling & capping machine work?","How does the LRFL filling head avoid foaming?","How do I run a CIP cleaning cycle?","What does the Universal Rejection System reject?","How do I replace a filling head gasket or O-ring?","What safety steps apply to the pressurized tank?"]},
- mespack:{topics:[{label:"Line Overview",code:"LINE",q:"How does the Mespack horizontal packaging line work?"},{label:"Installation",code:"INSTALL",q:"How is the machine installed, positioned and connected?"},{label:"Filler / Dosing",code:"FILL",q:"How does the filler / dosing station work?"},{label:"Cap Applicator",code:"ATE",q:"How does the ATE-920 edge cap applicator work?"},{label:"Die Cutter & Sealer",code:"SEAL",q:"How do the die cutter and cap pointer sealer work?"},{label:"CIP Cleaning",code:"CIP",q:"How do I run the CIP cleaning cycle?"},{label:"Safety / LOTO",code:"SAFE",q:"What is the lockout procedure and safety measures?"},{label:"Troubleshooting",code:"FIX",q:"The cap applicator isn't feeding caps correctly — what should I check?"}],
-   starters:["How does the Mespack horizontal line work?","How does the ATE-920 edge cap applicator work?","How do I run a CIP cleaning cycle?","What is the lockout (LOTO) procedure?","How do I install and position the machine?","Caps are not being applied correctly — what should I check?"]},
+ mengibar:{topics:[{label:"Filler-Capper",code:"FILL",q:"How does the Mengibar filling & capping machine work?"},{label:"Case Erector",code:"ERECT",q:"How does the Case Erector (ACE-10T) form and set up cases?"},{label:"Case Packer / KUKA",code:"PACK",q:"How does the robotic case packer (KUKA robot, RCP) load products into cases?"},{label:"Case Sealer / Taper",code:"SEAL",q:"How does the Case Sealer / Taper (CS25T) close and tape cases?"},{label:"Labelling System",code:"LABEL",q:"How does the labelling system apply labels?"},{label:"Rejection",code:"REJECT",q:"What conditions cause the system to reject a product?"},{label:"Safety / LOTO",code:"SAFE",q:"What are the lockout and safety procedures for this line?"},{label:"Troubleshooting",code:"FIX",q:"A machine on the line has stopped with a fault — what should I check?"}],
+   starters:["How does the Case Erector (ACE-10T) form cases?","How does the KUKA robot case packer load cases?","How does the Case Sealer / Taper close and tape cases?","How does the labelling system apply labels?","How does the filler-capper fill and cap bottles?","What are the main safety and lockout steps for the line?"]},
+ mespack:{topics:[{label:"Line Overview",code:"LINE",q:"How does the Mespack horizontal packaging line work?"},{label:"Installation",code:"INSTALL",q:"How is the machine installed, positioned and connected?"},{label:"Filler / Dosing",code:"FILL",q:"How does the filler / dosing station work?"},{label:"Cap Applicator",code:"ATE",q:"How does the ATE-920 edge cap applicator work?"},{label:"Die Cutter & Sealer",code:"SEAL",q:"How do the die cutter and cap pointer sealer work?"},{label:"CIP Cleaning",code:"CIP",q:"How do I run the CIP cleaning cycle?"},{label:"Maintenance",code:"MAINT",q:"What is the preventive maintenance schedule (greasing, cleaning, replacements)?"},{label:"Safety / LOTO",code:"SAFE",q:"What is the lockout procedure and safety measures?"},{label:"Troubleshooting",code:"FIX",q:"The cap applicator isn't feeding caps correctly — what should I check?"}],
+   starters:["How does the Mespack horizontal line work?","How does the ATE-920 edge cap applicator work?","How do I run a CIP cleaning cycle?","What is the lockout (LOTO) procedure?","How do I install and position the machine?","What is the preventive maintenance schedule for the walking beam and grippers?","Caps are not being applied correctly — what should I check?"]},
  _default:{topics:[{label:"Operation",code:"",q:"How does this machine work?"},{label:"Controls & HMI",code:"",q:"Explain the control panel and HMI screens."},{label:"Process",code:"",q:"Explain the main process this machine performs."},{label:"Changeover",code:"",q:"How do I do a format/product changeover?"},{label:"Maintenance",code:"",q:"What is the routine maintenance schedule?"},{label:"Safety",code:"",q:"What are the main safety procedures?"},{label:"Troubleshooting",code:"",q:"What are common faults and how do I fix them?"}],
    starters:["How does this machine work?","What are the main safety steps before maintenance?","How do I do a changeover?","What do the HMI screens show?","What are the common faults and fixes?","What is the maintenance/lubrication schedule?"]}};
 
@@ -231,16 +289,16 @@ el('loginbox').addEventListener('submit',async e=>{
 el('logout').addEventListener('click',async()=>{await fetch('/logout',{method:'POST',credentials:'same-origin'});location.reload();});
 
 // ---------- views ----------
-const views={hub:el('view-hub'),ma:el('view-machines'),load:el('view-loading'),chat:el('view-chat')};
+const views={hub:el('view-hub'),ma:el('view-machines'),load:el('view-loading'),chat:el('view-chat'),repo:el('view-repo')};
 function show(v){Object.values(views).forEach(x=>x.classList.add('hidden'));v.classList.remove('hidden');
   el('composer').classList.toggle('hidden',v!==views.chat);el('langwrap').classList.toggle('hidden',v!==views.chat);el('stage').scrollTop=0;}
 function crumbs(items){el('crumbs').innerHTML=items.map((it,i)=>{const last=i===items.length-1;const seg='<span class="seg'+(last?' cur':'')+'" '+(it.go?('data-go="'+it.go+'"'):'')+'>'+it.label+'</span>';return(i?'<span class="sep">/</span>':'')+seg;}).join('');
-  el('crumbs').querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>{const g=x.getAttribute('data-go');if(g==='hub')goHub();else if(g==='machines')goMachines();}));}
+  el('crumbs').querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>{const g=x.getAttribute('data-go');if(g==='hub')goHub();else if(g==='machines')goMachines();else if(g==='repo')goRepo();}));}
 
 function goHub(){
-  views.hub.innerHTML='<div class="eyebrow">Knowledge Hub</div><h1 class="headline">What would you like to <span class="accent">know about?</span></h1><p class="subline">Pick a topic to get started. Choose <b>Machines</b> to open the equipment you want to learn or troubleshoot.</p><div class="tiles">'+
+  views.hub.innerHTML='<div class="eyebrow">Knowledge Hub</div><h1 class="headline">What would you like to <span class="accent">know about?</span></h1><p class="subline">Ask the chatbot about any machine, or open the <b>Document Repository</b> to browse and open the real manuals and drawings.</p><div class="tiles">'+
     CATEGORIES.map(c=>'<button class="tile '+c.tint+'" data-cat="'+c.id+'"><div class="go">'+svgIcon('arrow')+'</div><div class="ic">'+svgIcon(c.icon)+'</div><h3>'+c.title+'</h3><p>'+c.desc+'</p><div class="foot">'+(c.action==='machines'?'<span class="pill ok">Available</span>':'<span class="pill soon">Coming soon</span>')+'</div></button>').join('')+'</div>';
-  views.hub.querySelectorAll('[data-cat]').forEach(x=>x.addEventListener('click',()=>{const c=CATEGORIES.find(y=>y.id===x.getAttribute('data-cat'));if(c.action==='machines')goMachines();else goLoading(c.title,c.icon);}));
+  views.hub.querySelectorAll('[data-cat]').forEach(x=>x.addEventListener('click',()=>{const c=CATEGORIES.find(y=>y.id===x.getAttribute('data-cat'));if(c.action==='machines')goMachines();else if(c.action==='repo')goRepo();else goLoading(c.title,c.icon);}));
   crumbs([{label:'Home'}]); show(views.hub);
 }
 function statusPill(m){
@@ -278,6 +336,52 @@ function goLoading(title,icon,isMachine){
   crumbs(isMachine?[{label:'Home',go:'hub'},{label:'Machines',go:'machines'},{label:title}]:[{label:'Home',go:'hub'},{label:title}]); show(views.load);
 }
 
+
+// ---------- document repository ----------
+const CAT_ICON={"Operator Manuals":"file","Electrical Drawings":"cpu","Mechanical & Parts":"gear","Spare Parts":"wrench","Maintenance":"wrench","Safety & Compliance":"shield","Formats & Data":"chart","Other":"folder"};
+let REPO=null, REPO_CUR=null;
+async function goRepo(){
+  crumbs([{label:'Home',go:'hub'},{label:'Document Repository'}]);
+  views.repo.innerHTML='<div class="eyebrow">Document Repository</div><h1 class="headline">Training <span class="accent">resources</span></h1><p class="subline">Browse the real manuals, drawings and certificates by machine and category. Open a file to view it, or download it.</p><div class="dim" style="padding:20px">Loading library…</div>';
+  show(views.repo);
+  if(!REPO){
+    try{const r=await fetch('/repository',{credentials:'same-origin'});if(r.status===401){location.reload();return;}REPO=(await r.json()).machines||[];}
+    catch(e){views.repo.querySelector('.dim').textContent='Could not load the repository.';return;}
+  }
+  if(!REPO.length){renderRepo();return;}
+  if(!REPO_CUR||!REPO.find(m=>m.id===REPO_CUR)) REPO_CUR=REPO[0].id;
+  renderRepo();
+}
+function fileIcon(k){return '<div class="fic '+k+'">'+svgIcon(k==='pdf'?'file':(k==='excel'?'chart':(k==='image'?'folder':(k==='cad'?'cpu':'file'))))+'</div>';}
+function renderRepo(){
+  const tabs=REPO.map(m=>'<div class="machtab'+(m.id===REPO_CUR?' on':'')+'" data-mt="'+m.id+'">'+esc(m.name)+(m.model?'<span class="mono">'+esc(m.model)+'</span>':'')+'</div>').join('');
+  const m=REPO.find(x=>x.id===REPO_CUR)||REPO[0];
+  let body='';
+  if(!m||!m.categories||!m.categories.length){
+    body='<div class="repo-empty">No documents uploaded for this machine yet.'+(window.IS_ADMIN?' Use “Upload document”.':'')+'</div>';
+  }else{
+    body=m.categories.map((c,i)=>{
+      const rows=c.files.map(f=>'<div class="frow">'+fileIcon(f.kind)+
+        '<div class="fmeta"><div class="fname">'+esc(f.name)+'</div><div class="fsub">'+esc(f.kind)+' · '+esc(f.size)+'</div></div>'+
+        '<div class="fbtns"><a class="fbtn primary" href="'+encodeURI(f.url)+'" target="_blank" rel="noopener">'+svgIcon('openext')+'<span>Open</span></a>'+
+        '<a class="fbtn" href="'+encodeURI(f.url)+'?dl=1" download>'+svgIcon('download')+'<span>Save</span></a></div></div>').join('');
+      return '<div class="catsec'+(i===0?' open':'')+'"><div class="cathead"><div class="cic">'+svgIcon(CAT_ICON[c.category]||'folder')+'</div><h3>'+esc(c.category)+'</h3><span class="count">'+c.files.length+' file'+(c.files.length>1?'s':'')+'</span><span class="chev">'+svgIcon('chevron')+'</span></div><div class="catbody">'+rows+'</div></div>';
+    }).join('');
+  }
+  const uploadBtn=window.IS_ADMIN?'<button class="btn primary repo-upload" id="repoUp">+ Upload document</button>':'';
+  views.repo.innerHTML='<button class="backbtn" id="rbk">'+svgIcon('back')+' Back</button><div class="repo-head"><div class="eyebrow" style="margin:0">Document Repository</div>'+uploadBtn+'</div><div class="machtabs">'+tabs+'</div>'+body;
+  views.repo.querySelector('#rbk').addEventListener('click',goHub);
+  views.repo.querySelectorAll('[data-mt]').forEach(t=>t.addEventListener('click',()=>{REPO_CUR=t.getAttribute('data-mt');renderRepo();}));
+  views.repo.querySelectorAll('.cathead').forEach(h=>h.addEventListener('click',()=>h.parentElement.classList.toggle('open')));
+  const up=views.repo.querySelector('#repoUp'); if(up) up.addEventListener('click',()=>openRepoUpload(m));
+}
+function openRepoUpload(m){
+  const cats=["Operator Manuals","Electrical Drawings","Mechanical & Parts","Spare Parts","Maintenance","Safety & Compliance","Formats & Data","Other"];
+  el('ruModal').classList.remove('hidden');
+  el('ruCat').innerHTML=cats.map(c=>'<option>'+c+'</option>').join('');
+  el('ruMsg').textContent=''; el('ruForm').reset(); el('ruForm').dataset.mid=m.id;
+}
+
 let CURRENT='posimat'; const history=[];
 function greetWord(){const h=new Date().getHours();return h<12?"Good morning":h<18?"Good afternoon":"Good evening";}
 function goChat(m){
@@ -307,16 +411,40 @@ function add(cls,html){const d=document.createElement('div');d.className='msg '+
   d.innerHTML=(cls.indexOf('user')>=0?'<div class="tag">You <span class="dot"></span></div>':'<div class="tag"><span class="dot"></span> TrainMate</div>')+'<div class="bubble">'+html+'</div>';
   thread.appendChild(d);stage.scrollTop=stage.scrollHeight;return d;}
 function addPlain(html){const d=document.createElement('div');d.className='msg assistant';d.innerHTML='<div class="bubble dim">'+html+'</div>';thread.appendChild(d);stage.scrollTop=stage.scrollHeight;return d;}
+function figHTML(figs){let h='';for(const f of(figs||[])){var meta=[f.source,(f.page?('p.'+f.page):'')].filter(Boolean).join(' · ');h+='<div class="fig"><div class="shell"><img src="'+f.url+'" alt=""></div><div class="cap"><b>'+esc(f.caption||'Figure from manual')+'</b><span>'+esc(meta)+'</span></div></div>';}return h;}
 async function ask(text){text=(text||q.value).trim();if(!text||busy)return;busy=true;send.disabled=true;
   const hero=el('chat-hero');if(hero)hero.style.display='none';
   add('user',esc(text));history.push({role:'user',content:text});q.value='';
-  const wait=addPlain(T().reading);
-  try{const r=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({question:text,history:history.slice(0,-1),language:lang.value,machine:CURRENT})});
+  const bubbleMsg=add('assistant','<span class="dim">'+T().reading+'</span>');
+  const bubble=bubbleMsg.querySelector('.bubble');
+  let acc='',started=false;
+  const render=()=>{bubble.innerHTML=fmt(acc)||('<span class="dim">'+T().reading+'</span>');stage.scrollTop=stage.scrollHeight;};
+  try{
+    const r=await fetch('/ask_stream',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({question:text,history:history.slice(0,-1),language:lang.value,machine:CURRENT})});
     if(r.status===401){location.reload();return;}
-    const data=await r.json();wait.remove();
-    if(data.error){add('assistant','<span class="dim">Error: '+esc(data.error)+'</span>');}
-    else{let html=fmt(data.answer||'(no answer)');for(const f of(data.figures||[]))html+='<div class="fig"><img src="'+f.url+'" alt=""><div class="cap"><b>'+esc(f.caption)+'</b> · '+esc(f.section||'')+'</div></div>';add('assistant',html);history.push({role:'assistant',content:data.answer||''});}
-  }catch(e){wait.remove();add('assistant','<span class="dim">'+esc(T().backend)+'</span>');}
+    if(!r.body){ // no streaming support -> fallback to /ask
+      const r2=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({question:text,history:history.slice(0,-1),language:lang.value,machine:CURRENT})});
+      const d=await r2.json(); bubble.innerHTML=fmt(d.answer||'(no answer)')+figHTML(d.figures); history.push({role:'assistant',content:d.answer||''});
+      busy=false;send.disabled=false;q.focus();return;
+    }
+    const reader=r.body.getReader(),dec=new TextDecoder();let buf='';
+    while(true){
+      const {value,done}=await reader.read(); if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      let nl;
+      while((nl=buf.indexOf('\n\n'))>=0){
+        const line=buf.slice(0,nl).trim();buf=buf.slice(nl+2);
+        if(!line.startsWith('data:'))continue;
+        let ev;try{ev=JSON.parse(line.slice(5).trim());}catch(_){continue;}
+        if(ev.type==='delta'){acc+=ev.text;started=true;render();}
+        else if(ev.type==='done'){
+          if(ev.error){bubble.innerHTML='<span class="dim">Error: '+esc(ev.error)+'</span>';}
+          else{const finalText=ev.answer||acc||'(no answer)';bubble.innerHTML=fmt(finalText)+figHTML(ev.figures);history.push({role:'assistant',content:finalText});}
+          stage.scrollTop=stage.scrollHeight;
+        }
+      }
+    }
+  }catch(e){bubble.innerHTML='<span class="dim">'+esc(T().backend)+'</span>';}
   busy=false;send.disabled=false;q.focus();}
 send.onclick=()=>ask();q.addEventListener('keydown',e=>{if(e.key==='Enter')ask();});
 el('homebtn').addEventListener('click',()=>{if(!el('app').classList.contains('hidden'))goHub();});
@@ -345,6 +473,17 @@ el('uploadForm').addEventListener('submit',async e=>{e.preventDefault();
     else{el('upMsg').style.color='#DC2626';el('upMsg').textContent=d.detail||'Upload failed.';}
   }catch(err){el('upMsg').style.color='#DC2626';el('upMsg').textContent='Could not reach the server.';}
   el('upSubmit').disabled=false;
+});
+el('ruCancel').addEventListener('click',()=>el('ruModal').classList.add('hidden'));
+el('ruForm').addEventListener('submit',async e=>{e.preventDefault();
+  const f=el('ruFile').files[0]; if(!f){el('ruMsg').textContent='Choose a file.';return;}
+  const mid=el('ruForm').dataset.mid; el('ruSubmit').disabled=true; el('ruMsg').style.color='var(--muted)'; el('ruMsg').textContent='Uploading…';
+  const fd=new FormData(); fd.append('mid',mid); fd.append('category',el('ruCat').value); fd.append('file',f);
+  try{const r=await fetch('/admin/repo_upload',{method:'POST',credentials:'same-origin',body:fd});
+    if(r.ok){el('ruModal').classList.add('hidden'); REPO=null; await goRepo();}
+    else{const d=await r.json().catch(()=>({}));el('ruMsg').style.color='#DC2626';el('ruMsg').textContent=d.detail||'Upload failed.';}
+  }catch(err){el('ruMsg').style.color='#DC2626';el('ruMsg').textContent='Could not reach the server.';}
+  el('ruSubmit').disabled=false;
 });
 checkAuth();
 </script>

@@ -17,7 +17,7 @@ from collections import Counter
 from fastapi import FastAPI, UploadFile, File, Form, Request, Response, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 import anthropic
 
@@ -26,13 +26,18 @@ import ingest
 BASE = Path(__file__).parent
 BUILTIN_DIR = BASE / "machines"                           # ships in the image (Posimat, Mengibar, ...)
 DATA_DIR = Path(os.environ.get("DATA_DIR", str(BASE / "var_data")))   # persistent disk
+REPO_SHIPPED = BASE / "repository"            # documents that ship in the image
+REPO_DISK    = DATA_DIR / "repository"        # documents uploaded later (persistent)
 MACHINES_DIR = DATA_DIR / "machines"
 UPLOADS_DIR = DATA_DIR / "uploads"
 MACHINES_DIR.mkdir(parents=True, exist_ok=True)
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 MODEL         = os.environ.get("MODEL", "claude-sonnet-5")
+MAX_TOKENS    = int(os.environ.get("MAX_TOKENS", "1024"))
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "1") == "1"
+USE_RETRIEVAL = os.environ.get("USE_RETRIEVAL", "1") == "1"   # 1 = send only the relevant chunks (faster)
+TOP_K         = int(os.environ.get("TOP_K", "10"))
 client = anthropic.Anthropic()
 
 # ---------------- auth ----------------
@@ -45,6 +50,7 @@ def _load_users():
             u, p = pair.split(":", 1); users[u.strip()] = p
     return users
 USERS = _load_users()
+AUTH_ENABLED = os.environ.get("REQUIRE_LOGIN", "1") == "1"   # login ON by default; set 0 to disable
 _admins_env = [a.strip() for a in os.environ.get("TRAINMATE_ADMINS", "").split(",") if a.strip()]
 ADMINS = set(_admins_env) if _admins_env else (set([next(iter(USERS))]) if USERS else set())
 
@@ -64,11 +70,15 @@ def read_token(tok):
     except Exception:
         return None
 def current_user(request: Request):
+    if not AUTH_ENABLED:
+        return "guest"
     tok = request.cookies.get("trainmate_session")
     user = read_token(tok) if tok else None
     if not user: raise HTTPException(status_code=401, detail="login required")
     return user
 def require_admin(user: str = Depends(current_user)):
+    if not AUTH_ENABLED:
+        return "guest"
     if user not in ADMINS: raise HTTPException(status_code=403, detail="admin only")
     return user
 
@@ -149,6 +159,37 @@ for d in MACHINES_DIR.glob("*"):
 
 # ---------------- load a machine's data (cached) ----------------
 _cache = {}
+def chunk_block(c):
+    return ("[chunk " + c["chunk_id"] + " | "
+            + ((f"\u00a7{c['section']} {c.get('section_title','')} | ") if c.get('section') else "")
+            + f"p.{c['page']}]\n" + c["text"])
+
+import math as _math
+from collections import Counter as _Counter
+def _tok(x): return _re_word.findall((x or "").lower())
+import re as _re2
+_re_word = _re2.compile(r"[a-z0-9]{2,}")
+def _ensure_index(data):
+    if "idf" in data: return
+    chunks = data["chunks"]; df = _Counter()
+    for c in chunks:
+        for w in set(_tok(c["text"])): df[w]+=1
+    N=len(chunks) or 1
+    idf={w: _math.log(1+N/(1+n)) for w,n in df.items()}
+    def vec(tokens):
+        tf=_Counter(tokens); v={w:(1+_math.log(n))*idf[w] for w,n in tf.items() if w in idf}
+        nrm=_math.sqrt(sum(x*x for x in v.values())) or 1.0
+        return {w:x/nrm for w,x in v.items()}
+    data["idf"]=idf; data["vecs"]=[(vec(_tok(c["text"])),c) for c in chunks]; data["_vec"]=vec
+def retrieve_chunks(data, question, k):
+    _ensure_index(data)
+    qv=data["_vec"](_tok(question)); scored=[]
+    for cv,c in data["vecs"]:
+        sdot=sum(qv[w]*cv.get(w,0.0) for w in qv)
+        if sdot>0: scored.append((sdot,c))
+    scored.sort(key=lambda x:-x[0])
+    return [c for _,c in scored[:k]] or data["chunks"][:k]
+
 def load_machine_data(mid):
     if mid in _cache: return _cache[mid]
     base = _data_dir(mid)
@@ -212,6 +253,54 @@ class LoginReq(BaseModel):
     username: str
     password: str
 
+# ---------------- document repository ----------------
+CATEGORY_ORDER = ["Operator Manuals", "Electrical Drawings", "Mechanical & Parts", "Spare Parts",
+                  "Maintenance", "Safety & Compliance", "Formats & Data", "Other"]
+EXT_KIND = {".pdf":"pdf", ".xlsx":"excel", ".xls":"excel", ".csv":"excel", ".doc":"word", ".docx":"word",
+            ".png":"image", ".jpg":"image", ".jpeg":"image", ".svg":"image", ".zip":"archive",
+            ".dwg":"cad", ".dxf":"cad", ".txt":"text"}
+INLINE = {".pdf", ".png", ".jpg", ".jpeg", ".svg", ".txt"}
+
+def _safe_seg(x):
+    x = Path(x).name
+    if x in ("", ".", "..") or "/" in x or "\\" in x: raise HTTPException(status_code=400, detail="bad path")
+    return x
+
+def _repo_roots_for(mid):
+    return [r / mid for r in (REPO_SHIPPED, REPO_DISK)]
+
+def _human(n):
+    for u in ("B","KB","MB","GB"):
+        if n < 1024: return (f"{n:.0f} {u}" if u=="B" else f"{n:.1f} {u}")
+        n/=1024
+    return f"{n:.1f} TB"
+
+def repo_tree(mid):
+    cats = {}
+    for root in _repo_roots_for(mid):
+        if not root.exists(): continue
+        for catdir in sorted(root.iterdir()):
+            if not catdir.is_dir(): continue
+            files = cats.setdefault(catdir.name, [])
+            have = {f["name"] for f in files}
+            for f in sorted(catdir.iterdir()):
+                if f.is_file() and not f.name.startswith(".") and f.name not in have:
+                    ext = f.suffix.lower()
+                    files.append({"name": f.name, "kind": EXT_KIND.get(ext, "file"),
+                                  "size": _human(f.stat().st_size),
+                                  "url": f"/file/{mid}/{catdir.name}/{f.name}"})
+    def order(c):
+        return CATEGORY_ORDER.index(c) if c in CATEGORY_ORDER else len(CATEGORY_ORDER)
+    out = [{"category": c, "files": cats[c]} for c in sorted(cats, key=order) if cats[c]]
+    return out
+
+def _resolve_file(mid, category, name):
+    mid = _safe_seg(mid); category = _safe_seg(category); name = _safe_seg(name)
+    for root in _repo_roots_for(mid):
+        p = root / category / name
+        if p.is_file(): return p
+    return None
+
 app = FastAPI(title="TrainMate")
 if os.environ.get("APP_ORIGIN"):
     app.add_middleware(CORSMiddleware, allow_origins=os.environ["APP_ORIGIN"].split(","),
@@ -222,6 +311,8 @@ def home(): return FileResponse(str(BASE / "client.html"))
 
 @app.get("/me")
 def me(request: Request):
+    if not AUTH_ENABLED:
+        return {"user": "guest", "is_admin": True}
     tok = request.cookies.get("trainmate_session")
     user = read_token(tok) if tok else None
     return {"user": user, "is_admin": (user in ADMINS) if user else False}
@@ -248,6 +339,53 @@ def health():
 def machines(user: str = Depends(current_user)):
     return {"machines": list_machines(), "is_admin": user in ADMINS}
 
+@app.get("/repository")
+def repository(user: str = Depends(current_user)):
+    out = []
+    ids = set()
+    for m in list_machines():
+        if m.get("available") or m.get("status") == "ready":
+            out.append({"id": m["id"], "name": m["name"], "model": m.get("model", ""),
+                        "categories": repo_tree(m["id"])})
+            ids.add(m["id"])
+    # include any repository folders that are not chatbot machines
+    for root in (REPO_SHIPPED, REPO_DISK):
+        if root.exists():
+            for d in sorted(root.iterdir()):
+                if d.is_dir() and d.name not in ids:
+                    out.append({"id": d.name, "name": d.name.title(), "model": "",
+                                "categories": repo_tree(d.name)}); ids.add(d.name)
+    return {"machines": out}
+
+@app.get("/file/{mid}/{category}/{name}")
+def get_file(mid: str, category: str, name: str, dl: int = 0, user: str = Depends(current_user)):
+    p = _resolve_file(mid, category, name)
+    if not p: raise HTTPException(status_code=404, detail="file not found")
+    disp = "attachment" if dl else ("inline" if p.suffix.lower() in INLINE else "attachment")
+    return FileResponse(str(p), filename=p.name,
+                        headers={"Content-Disposition": f'{disp}; filename="{p.name}"'})
+
+@app.post("/admin/repo_upload")
+async def repo_upload(mid: str = Form(...), category: str = Form(...),
+                      file: UploadFile = File(...), user: str = Depends(require_admin)):
+    mid = _safe_seg(mid); category = _safe_seg(category)
+    fname = _safe_seg(file.filename or "document")
+    dest = REPO_DISK / mid / category
+    dest.mkdir(parents=True, exist_ok=True)
+    with open(dest / fname, "wb") as out:
+        shutil.copyfileobj(file.file, out)
+    return {"ok": True, "url": f"/file/{mid}/{category}/{fname}"}
+
+@app.post("/admin/repo_delete")
+def repo_delete(mid: str = Form(...), category: str = Form(...), name: str = Form(...),
+                user: str = Depends(require_admin)):
+    mid = _safe_seg(mid); category = _safe_seg(category); name = _safe_seg(name)
+    # only allow deleting uploaded (disk) files, never shipped ones
+    p = REPO_DISK / mid / category / name
+    if p.is_file():
+        p.unlink(); return {"ok": True}
+    raise HTTPException(status_code=400, detail="can only remove uploaded files")
+
 # ---- serve a machine's figure image (svg for posimat, jpg for uploads) ----
 @app.get("/fig/{mid}/{name}")
 def fig(mid: str, name: str, user: str = Depends(current_user)):
@@ -257,40 +395,78 @@ def fig(mid: str, name: str, user: str = Depends(current_user)):
     if not path.exists(): raise HTTPException(status_code=404, detail="not found")
     return FileResponse(str(path))
 
-@app.post("/ask")
-def ask(req: AskReq, user: str = Depends(current_user)):
+def _build_call(req):
+    """Returns (error_dict_or_None, mid, data, system, messages)."""
     mid = req.machine or "posimat"
     meta = read_meta(mid) or {}
     if not meta.get("available"):
-        return {"answer": "That machine isn't ready yet — its manual is still being prepared.", "figures": []}
+        return ({"answer": "That machine isn't ready yet — its manual is still being prepared.", "figures": []},
+                mid, None, None, None)
     try:
         data = load_machine_data(mid)
     except Exception as e:
-        return {"answer": "", "figures": [], "error": f"Machine data not loaded: {e}"}
+        return ({"answer": "", "figures": [], "error": f"Machine data not loaded: {e}"}, mid, None, None, None)
     name = meta.get("name", mid.title()); model = meta.get("model", "") or ""
+    if USE_RETRIEVAL and len(data["chunks"]) > TOP_K:
+        chunks = retrieve_chunks(data, req.question, TOP_K)
+        context = "\n\n".join(chunk_block(c) for c in chunks)
+    else:
+        context = data["full"]
     system = [
-        {"type": "text", "text": rules_for(name, model) + "\n\nLANGUAGE:\n" + language_directive(req.language)
-},
-        {"type": "text", "text": "MANUAL EXCERPTS:\n" + data["full"], "cache_control": {"type": "ephemeral"}},
+        {"type": "text", "text": rules_for(name, model) + "\n\nLANGUAGE:\n" + language_directive(req.language)},
+        {"type": "text", "text": "MANUAL EXCERPTS:\n" + context, "cache_control": {"type": "ephemeral"}},
     ]
     messages = (req.history or []) + [{"role": "user", "content": req.question}]
-    try:
-        resp = client.messages.create(model=MODEL, max_tokens=2048, system=system, messages=messages)
-    except Exception as e:
-        return {"answer": "", "figures": [], "error": str(e)}
-    text = "".join(b.text for b in resp.content if b.type == "text")
-    # strip any stray figure markers the model may have written
+    return (None, mid, data, system, messages)
+
+def _finish(mid, data, req, text):
     answer = re.sub(r"\[FIGURE:[^\]]*\]?", "", text)
     answer = re.sub(r"\n{3,}", "\n\n", answer).strip()
-
     figures = []
-    if data["has_triggers"]:
+    if data and data["has_triggers"]:
         f = pick_figure_trigger(req.question, answer, data["figs"])
         if f:
             figures.append({"figure_id": f["figure_id"], "caption": f.get("caption", ""),
                             "url": f"/fig/{mid}/{Path(f['image_key']).name}",
+                            "source": f.get("source", ""), "page": f.get("page", ""),
                             "section": f.get("section", "")})
+    return answer, figures
+
+@app.post("/ask")
+def ask(req: AskReq, user: str = Depends(current_user)):
+    err, mid, data, system, messages = _build_call(req)
+    if err: return err
+    try:
+        resp = client.messages.create(model=MODEL, max_tokens=MAX_TOKENS, system=system, messages=messages)
+    except Exception as e:
+        return {"answer": "", "figures": [], "error": str(e)}
+    text = "".join(b.text for b in resp.content if b.type == "text")
+    answer, figures = _finish(mid, data, req, text)
     return {"answer": answer, "figures": figures}
+
+@app.post("/ask_stream")
+def ask_stream(req: AskReq, user: str = Depends(current_user)):
+    err, mid, data, system, messages = _build_call(req)
+    def gen():
+        if err:
+            yield "data: " + json.dumps({"type": "done", "answer": err.get("answer",""),
+                                         "figures": err.get("figures",[]), "error": err.get("error")}) + "\n\n"
+            return
+        acc = []
+        try:
+            with client.messages.stream(model=MODEL, max_tokens=MAX_TOKENS, system=system, messages=messages) as stream:
+                for delta in stream.text_stream:
+                    acc.append(delta)
+                    # don't leak raw [FIGURE: ...] markers mid-stream
+                    if "[" not in delta:
+                        yield "data: " + json.dumps({"type": "delta", "text": delta}) + "\n\n"
+        except Exception as e:
+            yield "data: " + json.dumps({"type": "done", "answer": "", "figures": [], "error": str(e)}) + "\n\n"
+            return
+        answer, figures = _finish(mid, data, req, "".join(acc))
+        yield "data: " + json.dumps({"type": "done", "answer": answer, "figures": figures}) + "\n\n"
+    return StreamingResponse(gen(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 # ---------------- admin: upload a manual ----------------
 @app.post("/admin/upload")
